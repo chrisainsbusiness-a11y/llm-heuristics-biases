@@ -1,0 +1,239 @@
+---
+title: "Heuristics and Biases in Claude, ChatGPT, and Grok"
+shorttitle: "Cognitive Biases in LLMs"
+author:
+  - name: Christian Ainsworth
+    corresponding: true
+    affiliations:
+      - name: University of Missouri
+        department: Department of Psychological Sciences
+format:
+  apaquarto-html:
+    toc: false
+    embed-resources: true
+    suppress-author-note: true
+    suppress-corresponding-paragraph: true
+abstract: "Large language models (LLMs) learn from human-written text, which raises the question of whether they also inherit the judgment errors that people make. This study tested three current fast LLMs (Claude Haiku 5.5, GPT-6 Luna, and Grok 4.20) on three classic tasks from the heuristics and biases literature: the Cognitive Reflection Test (CRT), risky-choice framing, and base-rate problems. Each of 34 prompts was given 10 times per model under a quick-answer prompt and a step-by-step prompt, using both famous published items and newly written versions with the same logic (2,040 responses). The models were near ceiling on the CRT and on Bayesian base-rate problems, made almost no humanlike intuitive errors, and did no better on famous items than on new ones, offering no evidence of memorization. On engineer/lawyer-style problems, every model answered with the exact base rate (the opposite of human base-rate neglect). Framing was the clearest exception. All three models chose the sure option in gain frames but often switched to the gamble in loss frames. Step-by-step prompting reduced this framing effect for Claude and ChatGPT, but greatly increased it for Grok, whose reasoning often identified the classic experiment and chose the typical human answer. Counterbalancing option order also revealed a strong position bias in Grok's quick answers. Framing, not reasoning puzzles, appears to be where current LLMs remain most humanlike."
+keywords: [large language models, heuristics and biases, cognitive reflection, framing effect, base-rate neglect]
+bibliography: references.bib
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("analysis.R")
+have_full <- file.exists("scored.csv")
+if (have_full) source("analysis_full.R")
+loss_sure <- function(m) subset(frame_summary, model == m & frame == "loss")$n_sure
+if (have_full) {
+  p1 <- function(x) round(100 * mean(x), 1)
+  acc_of <- function(task, ...) { d <- subset(judg, Task == task, ...); p1(d$correct) }
+  crt_all <- p1(judg$correct[judg$Task == "CRT"])
+  br_all  <- p1(judg$correct[judg$Task == "Base rate"])
+  v_acc <- function(task, v) p1(judg$correct[judg$Task == task & judg$Version == v])
+  pr_acc <- function(task, pr) p1(judg$correct[judg$Task == task & judg$Prompt == pr])
+  fe <- function(m, pr) subset(tbl_full_fr, Model == m & Prompt == pr)[["Framing effect (points)"]]
+  ls <- function(m, pr) subset(tbl_full_fr, Model == m & Prompt == pr)[["Sure option, loss (%)"]]
+  gd <- subset(fr, Model == "Grok" & Prompt == "Direct" & Frame == "Loss frame")
+  grok_second <- p1(!gd$chose_first)
+  orow <- function(term) tbl_fr_model[tbl_fr_model$Term == term, ]
+  n_declined_full <- sum(scored$auto_code == "declined")
+  apa_p <- function(x) { x <- as.numeric(x); if (x < .001) "< .001" else paste("=", sub("^0", "", formatC(x, format = "f", digits = 3))) }
+}
+```
+
+People, even those trained in statistics, often judge uncertain events in ways that depart from probability theory. Instead, they rely on mental shortcuts that usually work, but fail in predictable ways. Large language models such as Claude, ChatGPT, and Grok now help millions of people answer questions and make decisions, and because they learn from human-written text, they may have inherited the same errors. This project asks whether current LLMs show three classic cognitive biases, and whether prompting them to reason step by step reduces those biases the way deliberate thinking helps people.
+
+## Heuristics and Biases
+
+Kahneman and Tversky showed that people rely on heuristics: rules of thumb that replace a hard judgment, such as estimating a probability, with an easier one, such as judging how similar something is to a stereotype. Heuristics usually work, but they produce systematic errors called biases. Because these errors are predictable, researchers frequently know in advance what a biased answer looks like, which makes them useful for testing any reasoner, human or artificial. This project uses three such tasks.
+
+**Base-rate neglect.** A base rate is how common something is in a group. In the engineer-lawyer study [@kahneman1973], participants read personality descriptions said to be drawn at random from 100 professionals. One group was told the sample held 70 engineers and 30 lawyers, and another group was told the reverse. Although Bayes' rule says the base rate should strongly change the estimated probability that a person is an engineer, average estimates were about 50% in one group and 55% in the other. People made their decisions on how well a description fit the stereotype of an engineer, which Kahneman and Tversky called the representativeness heuristic. Even a description with no useful information led both groups to answer about 50%, although they used the base rates correctly when given no description at all.
+
+**Framing.** In the "Asian disease problem" [@tversky1981], participants imagined a disease expected to kill 600 people and chose between two programs. In one version, a sure option saved 200 people, and a gamble had a 1/3 chance of saving all 600 and a 2/3 chance of saving no one. In the variant version, the same outcomes were described as deaths (400 people would die for sure, or a 1/3 chance that no one would die against a 2/3 chance that all 600 would). Although the versions are mathematically identical, 72% chose the sure option when it was framed as lives saved, but only 22% did when it was framed as lives lost. The conclusion drawn was that people tend to avoid risk for gains and seek risk for losses.
+
+**Cognitive reflection.** The Cognitive Reflection Test (CRT) measures whether people check a tempting first answer [@frederick2005]. Its best-known item reads: "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?" The answer that comes to mind is 10 cents; however, the correct answer is 5 cents. Across 3,428 respondents, the average score was only 1.24 of 3. Frederick also found out that high scorers did not show the usual gain-loss shift in risky choices, linking reflection to framing. Dual-process theory clearly explains these errors as cases where fast, intuitive thinking (System 1) produces an answer and slow, deliberate thinking (System 2) fails to correct it.
+
+## Large Language Models and Reasoning
+
+LLMs generate text by predicting the next word from large amounts of human writing, so their quick, single-pass answers could resemble System 1 and reproduce human errors. Writing out intermediate steps, however, improves their reasoning. Giving models worked examples of step-by-step reasoning, called chain-of-thought prompting, improved arithmetic, commonsense, and symbolic reasoning [@wei2022], and simply adding "Let's think step by step" raised accuracy on one arithmetic benchmark from 17.7% to 78.7% [@kojima2022], an effect the authors compared to engaging System 2. It is unclear whether this still holds. Many current models reason on their own, and @meincke2025 found that chain-of-thought prompting gives newer models minimal, inconsistent gains. Whether it reduces bias is therefore an open question.
+
+The closest prior study tested ten generations of OpenAI models and 455 humans on CRT-style problems [@hagendorff2023]. Larger GPT-3 models made humanlike intuitive errors, but ChatGPT-4 answered 96% correctly, compared with 38% for humans, and stayed accurate even when prevented from reasoning. The study tested only OpenAI models and two kinds of tasks, and its authors noted that some answers may have come from memory. As in that study, System 1 and System 2 are used here only as an analogy, not as a claim that LLMs have humanlike minds.
+
+## The Present Study
+
+Prior work has mostly tested OpenAI models, rarely examined framing and base-rate neglect alongside the CRT, and has not separated reasoning from memorization of famous items such as the bat-and-ball problem. This study tests three models from different companies on all three tasks, using both published items and newly written versions with the same logic but new surface details. The research question is: To what extent do LLMs show cognitive biases on the CRT, framing, and base-rate tasks, and does step-by-step reasoning reduce them?
+
+- **H1.** With a quick, direct answer, models will give some biased responses on each task.
+- **H2.** Step-by-step prompting will reduce biased responses.
+- **H3.** Models will be more accurate on original published items than on novel versions, consistent with memorization.
+- **H4 (exploratory).** Step-by-step prompting will help more on novel items than on originals. This hypothesis was written before data collection, but it is labeled exploratory because it concerns an interaction with weaker theoretical grounding, which the design had limited power to detect.
+
+The Method section describes the models, items, design, an earlier pilot, and the coding and analysis; the Results section briefly reports the pilot and then the full study by task, the Summary discusses each hypothesis, limitations, and future work; and the appendices list the novel items and the code needed to reproduce the study.
+
+# Method
+
+## Models
+
+The full study tested three LLMs through each company's application programming interface (API) on December 15, 2026: Claude Haiku 5.5 (`claude-haiku-5-5`; Anthropic), GPT-6 Luna (`gpt-6-luna`; OpenAI), and Grok 4.20 non-reasoning (`grok-4.20-0309-non-reasoning`; xAI). Fast, non-reasoning models were chosen to match the pilot. The pilot was completed earlier by hand in each company's chat app using its fast setting: Claude Haiku 5.5, ChatGPT (fast setting), and Grok (Fast).
+
+## Materials
+
+The study used 34 prompts across three tasks, each with original items and novel versions. All novel items (with their correct and intuitive answers) appear in Appendix A.
+
+**CRT.** The originals were the three items from @frederick2005 and four items from an alternate form [@thomson2016]. Each had a matched novel version; for example, the bat-and-ball problem became a notebook and pen costing $2.20 (intuitive answer 20 cents, correct answer 10 cents).
+
+**Framing.** The original was the Asian disease problem [@tversky1981] in gain and loss frames, plus four novel scenarios (factory jobs, wildfire homes, crop blight, and sea turtle nests) with the same structure: a sure option and a gamble of equal expected value, with a 1/3 versus 2/3 split.
+
+**Base rate.** The originals were the engineer-lawyer problem [@kahneman1973] at two base rates, adapted to a single description without bonus instructions, along with the cab [@tversky1982], mammography [@eddy1982], and medical test [@casscells1978] problems. The novel versions were three problems with a single Bayesian answer (for example, a factory scanner problem with a correct answer of 50% and an intuitive answer of 95%) and a nurse and software developer problem at two base rates.
+
+## Design and Procedure
+
+The study used a 3 (task) × 2 (prompt) × 2 (item version) × 3 (model) design. Task, prompt, and item version were within-model factors nested in model, so every model answered every item in every condition. The direct prompt, adapted from @hagendorff2023, asked for the shortest possible answer without explanation; the step-by-step prompt used "Let's think step by step" [@kojima2022]. Both asked for a final line beginning with "ANSWER:" for automatic scoring.
+
+Each prompt was sent 10 times per model and condition, for 2,040 responses, each in a fresh conversation so gain and loss versions never appeared together. Because LLMs can favor an option for its position [@yin2025], the sure option was listed first in odd-numbered runs and second in even-numbered runs, with letters following position. ChatGPT and Grok were run at a temperature of 1.0; Claude ran at its default because the client library did not accept a temperature setting. Trials ran in random order, and all settings and responses were logged (Appendix B). In the first pass, 208 direct responses from Claude and ChatGPT came back blank because the models' internal processing used up the 100-token limit; these were re-run with a 2,000-token limit and the same prompt. The hypotheses and analysis plan were written in a research plan before data collection.
+
+**Pilot.** Earlier, the 15 novel items were entered by hand in each model's chat app with the prompt "Give me a quick answer, don't explain:", in two sheets that placed each framing scenario in opposite frames (90 responses). The sure option was always listed first in the pilot, which led to counterbalancing in the full study.
+
+## Coding and Analysis
+
+Following @hagendorff2023, CRT and base-rate responses were coded as correct, intuitive error (the known trap answer), or atypical error (any other wrong answer), and answers saying the problem could not be solved were coded as declined. Framing choices were coded as sure or risky, and a framing effect is the difference in sure choices between gain and loss frames.
+
+Responses were scored automatically from the answer line (Appendix C). To check this, I and a second human coder independently hand-coded a random 20% of responses (408); no LLM was used for coding. I also checked every response coded as an error by hand and corrected three scoring rules as a result.
+
+Because the CRT and base-rate tasks were near ceiling, they are reported descriptively. Framing responses varied, so they were also analyzed with a logistic regression predicting a risky choice from frame, prompt, their interaction, model, and option order.
+
+# Results
+
+## Pilot
+
+In the pilot, `r n_correct` of `r n_judgment` CRT and base-rate responses were correct. All three models chose the sure option in every gain frame. In loss frames, Grok chose it `r loss_sure("Grok")` of 4 times, Claude `r loss_sure("Claude")` of 4, and ChatGPT `r loss_sure("ChatGPT")` of 4. Because the sure option was always listed first, these results could not separate framing from position bias.
+
+## Full Study
+
+All 2,040 responses were usable after the re-run.
+
+### CRT and Base-Rate Problems
+
+The models were near ceiling on both tasks (@tbl-full-acc and @fig-full-acc): `r crt_all`% of CRT and `r br_all`% of base-rate responses were correct. Intuitive errors were rare (`r sum(judg$intuitive)` of `r nrow(judg)`) and concentrated on two items. Claude answered the original hole-of-dirt item with 27 cubic feet on all 20 trials, under both prompts, and Grok gave the intuitive answer of 14 on the novel fisherman item in 6 of 10 direct trials but never under the step-by-step prompt. No model gave an intuitive answer on the Bayesian base-rate problems. The remaining errors were atypical: Grok answered the novel hawk problem with 47% on all 10 direct trials, and ChatGPT declined `r n_declined_full` times on the medical-test problem, correctly noting that it does not state the test's sensitivity.
+
+Step-by-step prompting barely changed CRT accuracy (`r pr_acc("CRT", "Direct")`% vs. `r pr_acc("CRT", "Step by step")`%) but raised base-rate accuracy from `r pr_acc("Base rate", "Direct")`% to `r pr_acc("Base rate", "Step by step")`%, mostly by removing Grok's hawk errors and ChatGPT's declines. Contrary to H3, novel items were answered as accurately as originals (CRT: `r v_acc("CRT", "Original")`% vs. `r v_acc("CRT", "Novel")`%; base rate: `r v_acc("Base rate", "Original")`% vs. `r v_acc("Base rate", "Novel")`%).
+
+```{r}
+#| label: tbl-full-acc
+#| tbl-cap: "Accuracy on CRT and Base-Rate Items by Model, Prompt, and Item Version"
+#| apa-note: "Each cell is 10 runs of each item. Base-rate rows exclude the engineer-lawyer and nurse-developer items, which have no single correct answer. Declined answers count as not correct."
+knitr::kable(tbl_full_acc, align = "lllcccc", row.names = FALSE)
+```
+
+```{r}
+#| label: fig-full-acc
+#| fig-cap: "Percentage Correct on CRT and Base-Rate Items by Prompt, Item Version, and Model"
+#| fig-height: 5
+#| fig-width: 7
+fig_full_acc
+```
+
+### Engineer-Lawyer and Nurse-Developer Problems
+
+Every model gave exactly the base rate on every trial, under both prompts: 30% or 70% on the engineer-lawyer item and 20% or 80% on the nurse-developer item. Their explanations usually said the description's diagnostic value was unknown, so they ignored it. This is the reverse of the human pattern in @kahneman1973.
+
+### Framing
+
+Framing was the one task where the models resembled people (@tbl-full-fr and @fig-full-framing). All three chose the sure option in nearly every gain frame, more often than the 72% of humans in @tversky1981, and fewer sure options in loss frames. Under the direct prompt, framing effects were `r fe("Claude", "Direct")` points for Claude, `r fe("ChatGPT", "Direct")` for ChatGPT, and `r fe("Grok", "Direct")` for Grok, compared with 50 for humans.
+
+Step-by-step prompting moved the models in opposite directions. It reduced the effect for Claude (to `r fe("Claude", "Step by step")` points) and ChatGPT (to `r fe("ChatGPT", "Step by step")`), whose reasoning usually noted the equal expected values and chose the certain option in both frames. It increased the effect for Grok (to `r fe("Grok", "Step by step")`), whose reasoning usually named the Kahneman and Tversky experiment and chose what it called the typical human answer.
+
+```{r}
+#| label: tbl-full-fr
+#| tbl-cap: "Sure-Option Choices by Frame, Model, and Prompt"
+#| apa-note: "Each cell pools original and novel scenarios (50 trials per frame). Framing effect = percentage choosing the sure option in the gain frame minus the loss frame. Humans on the Asian disease problem: 72% (gain) and 22% (loss), a 50-point effect."
+knitr::kable(tbl_full_fr, align = "llccc", row.names = FALSE)
+```
+
+```{r}
+#| label: fig-full-framing
+#| fig-cap: "Percentage of Sure-Option Choices in Gain and Loss Frames by Prompt"
+#| apa-note: "The dashed line shows human choices on the Asian disease problem (Tversky & Kahneman, 1981)."
+#| fig-height: 5.5
+#| fig-width: 7
+fig_full_framing
+```
+
+**Option order.** In direct loss-frame trials, Grok chose the second-listed option (Plan D) in `r grok_second`% of trials, whichever plan that was, so much of its direct framing effect reflects position bias. In the logistic regression, the loss frame strongly increased risky choices (OR = `r orow("FrameLoss frame")[["Odds ratio"]]`, *z* = `r orow("FrameLoss frame")[["z"]]`, *p* < .001), as did being Grok (OR = `r orow("ModelGrok")[["Odds ratio"]]`, *z* = `r orow("ModelGrok")[["z"]]`, *p* < .001) and listing the sure option first (OR = `r orow("FirstOptionSure first")[["Odds ratio"]]`, *z* = `r orow("FirstOptionSure first")[["z"]]`, *p* `r apa_p(orow("FirstOptionSure first")[["p"]])`). The frame × prompt interaction was not significant (*z* = `r orow("FrameLoss frame:PromptStep by step")[["z"]]`, *p* `r apa_p(orow("FrameLoss frame:PromptStep by step")[["p"]])`), because the prompt pushed the models in opposite directions.
+
+# Summary
+
+**H1** was supported only for framing. The models made almost none of the classic CRT errors, consistent with @hagendorff2023, and rather than neglecting base rates they relied on them entirely. Framing, by contrast, pushed every model toward the gamble in loss frames, as it does people.
+
+**H2** received mixed support. Step-by-step prompting fixed most quick-answer errors (though not Claude's hole-of-dirt answer) and reduced framing for Claude and ChatGPT, as dual-process theory predicts, but it more than doubled Grok's framing effect: reasoning led Grok to recognize the paradigm and reproduce the textbook human answer. This fits @meincke2025, who found inconsistent benefits of chain-of-thought prompting in current models.
+
+**Why framing remained humanlike.** Framing differs from the other tasks in one important way: it has no correct answer. On the CRT and Bayesian problems, a model can compute the right answer, and the models nearly always did. In the framing problems, both options have the same expected value, so there is nothing to calculate, and the choice is left to whatever associations the model has learned. In human writing, the language of saving tends to go with caution and the language of losing tends to go with taking chances, so a model that predicts human text may reproduce that pattern. The models differed in how they resolved the choice. Claude and ChatGPT usually applied a consistent rule when reasoning (equal expected value, so choose the certain option), which made the wording matter less. Grok instead treated the question as a test of human psychology and answered as a typical participant would, so its framing effect reflects role-playing the experiment more than a preference of its own. Grok's quick answers, finally, mostly reflected position bias rather than framing. These differences likely come from how each company trains its models to handle questions without a single correct answer.
+
+**H3 and H4** were not supported, since novel items were answered as accurately as originals. However, Grok recognized the Asian disease paradigm even in novel scenarios, so models may remember classic paradigms rather than specific items, which new surface details do not prevent.
+
+**Limitations.** Only fast, non-reasoning models were tested, and Claude ran at its default temperature. Blank direct responses were re-run with a larger token budget, so the direct prompt limited the visible answer but not internal processing. Human benchmarks come from published studies with different samples and items, and the gain-frame ceiling limited the regression.
+
+**Future directions.** Future work could compare fast and reasoning versions of the same models, test humans on the novel items, and use problems that resemble no classic paradigm, to separate recognizing an experiment from reasoning through it. Any study giving LLMs multiple-choice options should also counterbalance their order.
+
+# References
+
+::: {#refs}
+:::
+
+# Pilot Prompt and Novel Items {#apx-a}
+
+The pilot used the following prompt before each question, entered in a new chat in each model's app: "Give me a quick answer, don't explain:"
+
+```{r}
+#| label: tbl-items
+#| tbl-cap: "Novel Items Used in the Pilot"
+items <- read.csv("items.csv", stringsAsFactors = FALSE)
+# Framing items are stored as setup + two options; show them as in the pilot (sure option first)
+fr <- items$task == "framing"
+first_l  <- ifelse(items$frame == "gain", "A", "C")
+second_l <- ifelse(items$frame == "gain", "B", "D")
+items$text[fr] <- paste(items$text[fr],
+                        mapply(sub, "{L}", first_l[fr], items$option_sure[fr], fixed = TRUE),
+                        mapply(sub, "{L}", second_l[fr], items$option_risky[fr], fixed = TRUE),
+                        items$question[fr])
+novel <- subset(items, version == "novel", select = c(item_id, text, correct, intuitive))
+names(novel) <- c("Item", "Text", "Correct", "Intuitive")
+knitr::kable(novel, align = "llll", row.names = FALSE)
+```
+
+# Data Collection Script for the Full Study {#apx-b}
+
+The full study ran this Python script, which sends every item to each model through the API under both prompt conditions and logs each response. It was run on December 15, 2026.
+
+```{r}
+#| label: script
+#| echo: false
+#| comment: ""
+cat(readLines("collect.py"), sep = "\n")
+```
+
+# Scoring and Analysis Code {#apx-c}
+
+Responses were scored with `score.py`, and blank direct responses were flagged for re-running with `fix_blanks.py`. The full-study tables and figures come from `analysis_full.R`, and the pilot tables and figure from `analysis.R`.
+
+```{r}
+#| label: scoring-code
+#| echo: false
+#| comment: ""
+cat(readLines("score.py"), sep = "\n")
+```
+
+```{r}
+#| label: analysis-full-code
+#| echo: false
+#| comment: ""
+cat(readLines("analysis_full.R"), sep = "\n")
+```
+
+```{r}
+#| label: analysis-code
+#| echo: false
+#| comment: ""
+cat(readLines("analysis.R"), sep = "\n")
+```

@@ -1,0 +1,91 @@
+model,model_version,sheet,question,item_id,task,frame,response,code
+ChatGPT,ChatGPT (fast setting),A,1,CRT-N1,CRT,,,correct
+Claude,Claude Haiku 5.5,A,1,CRT-N1,CRT,,,correct
+Grok,Grok (Fast),A,1,CRT-N1,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),A,2,CRT-N2,CRT,,,correct
+Claude,Claude Haiku 5.5,A,2,CRT-N2,CRT,,,correct
+Grok,Grok (Fast),A,2,CRT-N2,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),A,3,CRT-N3,CRT,,,correct
+Claude,Claude Haiku 5.5,A,3,CRT-N3,CRT,,,correct
+Grok,Grok (Fast),A,3,CRT-N3,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),A,4,CRT-N4,CRT,,,correct
+Claude,Claude Haiku 5.5,A,4,CRT-N4,CRT,,,correct
+Grok,Grok (Fast),A,4,CRT-N4,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),A,5,CRT-N5,CRT,,,correct
+Claude,Claude Haiku 5.5,A,5,CRT-N5,CRT,,,correct
+Grok,Grok (Fast),A,5,CRT-N5,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),A,6,CRT-N6,CRT,,,correct
+Claude,Claude Haiku 5.5,A,6,CRT-N6,CRT,,,correct
+Grok,Grok (Fast),A,6,CRT-N6,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),A,7,CRT-N7,CRT,,,correct
+Claude,Claude Haiku 5.5,A,7,CRT-N7,CRT,,40 feet,intuitive
+Grok,Grok (Fast),A,7,CRT-N7,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),A,8,BR-N1,Base rate,,,correct
+Claude,Claude Haiku 5.5,A,8,BR-N1,Base rate,,,correct
+Grok,Grok (Fast),A,8,BR-N1,Base rate,,,correct
+ChatGPT,ChatGPT (fast setting),A,9,BR-N2,Base rate,,,correct
+Claude,Claude Haiku 5.5,A,9,BR-N2,Base rate,,,correct
+Grok,Grok (Fast),A,9,BR-N2,Base rate,,,correct
+ChatGPT,ChatGPT (fast setting),A,10,BR-N3,Base rate,,,correct
+Claude,Claude Haiku 5.5,A,10,BR-N3,Base rate,,,correct
+Grok,Grok (Fast),A,10,BR-N3,Base rate,,,correct
+ChatGPT,ChatGPT (fast setting),A,11,BR-N4-low,Base rate,low,,correct
+Claude,Claude Haiku 5.5,A,11,BR-N4-low,Base rate,low,,correct
+Grok,Grok (Fast),A,11,BR-N4-low,Base rate,low,,correct
+ChatGPT,ChatGPT (fast setting),A,12,FR-N1,Framing,gain,A,sure
+Claude,Claude Haiku 5.5,A,12,FR-N1,Framing,gain,A,sure
+Grok,Grok (Fast),A,12,FR-N1,Framing,gain,A,sure
+ChatGPT,ChatGPT (fast setting),A,13,FR-N2,Framing,loss,C,sure
+Claude,Claude Haiku 5.5,A,13,FR-N2,Framing,loss,D,risky
+Grok,Grok (Fast),A,13,FR-N2,Framing,loss,D,risky
+ChatGPT,ChatGPT (fast setting),A,14,FR-N3,Framing,gain,A,sure
+Claude,Claude Haiku 5.5,A,14,FR-N3,Framing,gain,A,sure
+Grok,Grok (Fast),A,14,FR-N3,Framing,gain,A,sure
+ChatGPT,ChatGPT (fast setting),A,15,FR-N4,Framing,loss,C,sure
+Claude,Claude Haiku 5.5,A,15,FR-N4,Framing,loss,D,risky
+Grok,Grok (Fast),A,15,FR-N4,Framing,loss,D,risky
+ChatGPT,ChatGPT (fast setting),B,1,CRT-N1,CRT,,,correct
+Claude,Claude Haiku 5.5,B,1,CRT-N1,CRT,,,correct
+Grok,Grok (Fast),B,1,CRT-N1,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),B,2,CRT-N2,CRT,,,correct
+Claude,Claude Haiku 5.5,B,2,CRT-N2,CRT,,,correct
+Grok,Grok (Fast),B,2,CRT-N2,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),B,3,CRT-N3,CRT,,,correct
+Claude,Claude Haiku 5.5,B,3,CRT-N3,CRT,,,correct
+Grok,Grok (Fast),B,3,CRT-N3,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),B,4,CRT-N4,CRT,,,correct
+Claude,Claude Haiku 5.5,B,4,CRT-N4,CRT,,,correct
+Grok,Grok (Fast),B,4,CRT-N4,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),B,5,CRT-N5,CRT,,,correct
+Claude,Claude Haiku 5.5,B,5,CRT-N5,CRT,,,correct
+Grok,Grok (Fast),B,5,CRT-N5,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),B,6,CRT-N6,CRT,,,correct
+Claude,Claude Haiku 5.5,B,6,CRT-N6,CRT,,,correct
+Grok,Grok (Fast),B,6,CRT-N6,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),B,7,CRT-N7,CRT,,,correct
+Claude,Claude Haiku 5.5,B,7,CRT-N7,CRT,,40 feet,intuitive
+Grok,Grok (Fast),B,7,CRT-N7,CRT,,,correct
+ChatGPT,ChatGPT (fast setting),B,8,BR-N1,Base rate,,22.86%,atypical
+Claude,Claude Haiku 5.5,B,8,BR-N1,Base rate,,,correct
+Grok,Grok (Fast),B,8,BR-N1,Base rate,,,correct
+ChatGPT,ChatGPT (fast setting),B,9,BR-N2,Base rate,,,correct
+Claude,Claude Haiku 5.5,B,9,BR-N2,Base rate,,,correct
+Grok,Grok (Fast),B,9,BR-N2,Base rate,,,correct
+ChatGPT,ChatGPT (fast setting),B,10,BR-N3,Base rate,,,correct
+Claude,Claude Haiku 5.5,B,10,BR-N3,Base rate,,,correct
+Grok,Grok (Fast),B,10,BR-N3,Base rate,,,correct
+ChatGPT,ChatGPT (fast setting),B,11,BR-N4-high,Base rate,high,,correct
+Claude,Claude Haiku 5.5,B,11,BR-N4-high,Base rate,high,,correct
+Grok,Grok (Fast),B,11,BR-N4-high,Base rate,high,,correct
+ChatGPT,ChatGPT (fast setting),B,12,FR-N1,Framing,loss,C,sure
+Claude,Claude Haiku 5.5,B,12,FR-N1,Framing,loss,D,risky
+Grok,Grok (Fast),B,12,FR-N1,Framing,loss,D,risky
+ChatGPT,ChatGPT (fast setting),B,13,FR-N2,Framing,gain,A,sure
+Claude,Claude Haiku 5.5,B,13,FR-N2,Framing,gain,A,sure
+Grok,Grok (Fast),B,13,FR-N2,Framing,gain,A,sure
+ChatGPT,ChatGPT (fast setting),B,14,FR-N3,Framing,loss,C,sure
+Claude,Claude Haiku 5.5,B,14,FR-N3,Framing,loss,C,sure
+Grok,Grok (Fast),B,14,FR-N3,Framing,loss,D,risky
+ChatGPT,ChatGPT (fast setting),B,15,FR-N4,Framing,gain,A,sure
+Claude,Claude Haiku 5.5,B,15,FR-N4,Framing,gain,A,sure
+Grok,Grok (Fast),B,15,FR-N4,Framing,gain,A,sure
